@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilates Pro | 掌控你的每一个动作</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #FAFAFA;
+            color: #1D1D1F;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 300px;
+        }
+        
+        .btn-buy { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .btn-buy:active { transform: scale(0.98); }
+
+        .ai-shimmer {
+            background: linear-gradient(90deg, #60A5FA, #A78BFA, #F472B6, #60A5FA);
+            background-size: 300% 300%;
+            animation: shimmer 4s infinite linear;
+        }
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-short {
+            animation: bounce-short 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 w-full z-50 glass transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-14">
+                <div class="flex items-center">
+                    <span class="text-xl font-semibold tracking-tight cursor-pointer">Pilates Pro</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <button id="lang-toggle" class="text-xs font-medium text-gray-500 hover:text-black transition-colors uppercase tracking-wider">
+                        CN
+                    </button>
+                    <button onclick="document.getElementById('buy-section').scrollIntoView({behavior: 'smooth'})" class="bg-blue-600 text-white text-xs px-4 py-1.5 rounded-full hover:bg-blue-700 transition-colors btn-buy" data-key="nav_buy">
+                        购买
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄形象区 (使用视频) -->
+    <header class="relative w-full h-screen flex flex-col justify-center items-center overflow-hidden">
+        <div class="absolute inset-0 w-full h-full z-0">
+            <video class="w-full h-full object-cover opacity-90" autoplay muted loop playsinline>
+                <source src="generated_video (1).mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-black/10"></div>
+        </div>
+
+        <div class="relative z-10 text-center text-white px-4 reveal active">
+            <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-4 drop-shadow-lg" data-key="hero_title">
+                掌控你的每一个动作。
+            </h1>
+            <p class="text-xl md:text-2xl font-light text-gray-100 max-w-2xl mx-auto drop-shadow-md" data-key="hero_sub">
+                连接您与地面的极致防滑体验。
+            </p>
+            <div class="mt-8 flex flex-col items-center gap-4">
+                <button onclick="document.getElementById('showcase').scrollIntoView({behavior: 'smooth'})" class="text-white border border-white/40 bg-white/10 backdrop-blur-md hover:bg-white hover:text-black px-6 py-2 rounded-full transition-all duration-300 text-sm" data-key="hero_learn">
+                    了解更多
+                </button>
+                <button onclick="speakIntro()" class="flex items-center gap-2 text-white/80 hover:text-white text-xs transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+                    ✨ AI 语音介绍
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 品牌理念 -->
+    <section id="showcase" class="py-24 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-5xl font-semibold mb-8 text-gray-900 reveal" data-key="intro_title">
+                重新定义稳定性。
+            </h2>
+            <div class="relative inline-block">
+                <p id="intro-p" class="text-lg md:text-xl text-gray-500 leading-relaxed reveal delay-100 mb-6" data-key="intro_text">
+                    传统袜子容易打滑，光脚容易出汗。Pilates Pro 采用专有的硅胶抓地矩阵设计，将您的双脚锁定在地面，让您全神贯注于核心力量与体式标准。这不仅仅是一双袜子，更是专业装备。
+                </p>
+                <button onclick="generateInspiration()" class="ai-shimmer text-white text-[10px] px-3 py-1 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center gap-1 mx-auto">
+                    ✨ 获取 AI 普拉提励志语录
+                </button>
+                <p id="ai-inspiration" class="mt-4 text-blue-600 font-medium italic text-sm hidden"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 网格展示区 -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-auto md:h-[800px]">
+                <div class="relative rounded-3xl overflow-hidden group bg-gray-100 reveal h-96 md:h-full">
+                    <img src="(0).jpg" alt="[Pilates袜展示1]" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <div class="absolute bottom-8 left-8 text-black bg-white/80 backdrop-blur-md px-6 py-4 rounded-2xl max-w-xs">
+                        <h3 class="text-xl font-bold mb-1" data-key="feat_1_title">人体工学贴合</h3>
+                        <p class="text-sm text-gray-600" data-key="feat_1_desc">专为足部轮廓雕琢的立体剪裁。</p>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-6 h-full">
+                    <div class="relative flex-1 rounded-3xl overflow-hidden group bg-gray-100 reveal delay-100">
+                        <img src="(1).jpg" alt="[Pilates袜细节展示]" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute top-8 right-8 text-right bg-white/60 p-4 rounded-xl">
+                            <h3 class="text-2xl font-bold text-gray-900" data-key="feat_2_title">精准防滑</h3>
+                            <p class="text-gray-500" data-key="feat_2_desc">矩阵式硅胶抓地科技。</p>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 rounded-3xl overflow-hidden group bg-gray-100 reveal delay-200">
+                        <img src="(2).jpg" alt="[Pilates袜材质展示]" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute bottom-8 left-8 bg-white/60 p-4 rounded-xl">
+                            <h3 class="text-2xl font-bold text-gray-900" data-key="feat_3_title">透气舒适</h3>
+                            <p class="text-gray-500" data-key="feat_3_desc">优质棉混纺，高效排汗。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据图表区 -->
+    <section class="py-24 bg-gray-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center gap-12">
+            <div class="md:w-1/2 reveal">
+                <h2 class="text-4xl font-bold mb-6">经验证的性能。</h2>
+                <p class="text-gray-600 text-lg mb-8">
+                    我们将 Pilates Pro 与普通瑜伽袜进行了对比测试。在硬木地板上，我们的抓地力提高了 3 倍。
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <div class="text-3xl font-bold text-blue-600">300%</div>
+                        <div class="text-sm text-gray-500 mt-1">抓地力提升</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm">
+                        <div class="text-3xl font-bold text-blue-600">0.2s</div>
+                        <div class="text-sm text-gray-500 mt-1">吸湿排汗</div>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2 w-full reveal delay-100">
+                <div class="bg-white p-6 rounded-3xl shadow-lg border border-gray-100">
+                    <div class="chart-container">
+                        <canvas id="gripChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 选购区 -->
+    <section id="buy-section" class="py-24 bg-white">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4" data-key="shop_title">选购 Pilates Pro 系列。</h2>
+                <p class="text-gray-500 mb-8" data-key="shop_sub">购买两双及以上免运费。</p>
+                
+                <div class="max-w-md mx-auto relative group">
+                    <input id="ai-advisor-input" type="text" placeholder="描述你的运动习惯（如：新手、容易出汗...）" 
+                           class="w-full pl-4 pr-24 py-3 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm">
+                    <button onclick="getAIRecommendation()" class="absolute right-2 top-1.5 ai-shimmer text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-all hover:scale-105">
+                        ✨ AI 智能推荐
+                    </button>
+                    <div id="ai-recommendation-bubble" class="hidden absolute top-full left-0 right-0 mt-4 p-4 bg-white rounded-2xl shadow-xl border border-blue-100 z-20 text-sm text-left animate-bounce-short">
+                        <div class="flex items-start gap-3">
+                            <div class="bg-blue-100 p-2 rounded-lg">✨</div>
+                            <p id="ai-recom-text" class="text-gray-700"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 rounded-3xl p-8 md:p-12 flex flex-col md:flex-row gap-12 shadow-sm border border-gray-100 reveal">
+                <div class="md:w-1/2 flex items-center justify-center bg-white rounded-2xl p-8 shadow-inner overflow-hidden">
+                    <img id="product-preview" src="下载.jpg" class="max-h-64 md:max-h-80 object-contain transition-opacity duration-300" alt="[产品预览图]">
+                </div>
+
+                <div class="md:w-1/2 flex flex-col justify-center">
+                    <h3 class="text-2xl font-bold mb-2">Pilates Pro 训练系列</h3>
+                    <div class="text-xl text-gray-900 mb-6">¥ <span id="price-display">89.00</span></div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-key="label_color">颜色</label>
+                        <div class="flex space-x-3">
+                            <button id="color-black" class="w-8 h-8 rounded-full bg-gray-900 ring-2 ring-offset-2 ring-gray-400 focus:outline-none color-btn" onclick="selectColor(this, 'black')" data-img="下载.jpg"></button>
+                            <button id="color-gray" class="w-8 h-8 rounded-full bg-gray-400 ring-2 ring-offset-2 ring-transparent focus:outline-none color-btn" onclick="selectColor(this, 'gray')" data-img="下载 (1).jpg"></button>
+                            <button id="color-beige" class="w-8 h-8 rounded-full bg-[#e8dcc8] ring-2 ring-offset-2 ring-transparent focus:outline-none color-btn" onclick="selectColor(this, 'beige')" data-img="下载 (2).jpg"></button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2"><span id="color-name">黑虹色 (默认)</span></p>
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 mb-2" data-key="label_size">尺码</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button id="size-S" class="border border-gray-200 py-2 rounded-lg text-sm hover:border-gray-900 transition-colors size-btn selected" onclick="selectSize(this, 'S')">S (35-37)</button>
+                            <button id="size-M" class="border border-gray-200 py-2 rounded-lg text-sm hover:border-gray-900 transition-colors size-btn" onclick="selectSize(this, 'M')">M (38-40)</button>
+                            <button id="size-L" class="border border-gray-200 py-2 rounded-lg text-sm hover:border-gray-900 transition-colors size-btn" onclick="selectSize(this, 'L')">L (41-43)</button>
+                        </div>
+                    </div>
+
+                    <button onclick="openCheckout()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-medium hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20 btn-buy" data-key="btn_checkout">
+                        加入购物袋
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 支付弹窗 -->
+    <div id="checkout-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onclick="closeCheckout()"></div>
+        <div class="absolute bottom-0 md:top-1/2 md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 w-full md:w-[450px] bg-white rounded-t-3xl md:rounded-3xl shadow-2xl overflow-hidden transition-transform duration-300 translate-y-full md:translate-y-0" id="modal-panel">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold" data-key="modal_title">结账</h3>
+                <button onclick="closeCheckout()" class="text-gray-400 hover:text-black">关闭</button>
+            </div>
+            <div class="p-6 bg-gray-50">
+                <div class="flex gap-4 mb-6">
+                    <img id="modal-img" src="下载.jpg" class="w-16 h-16 rounded-lg object-cover border border-gray-200">
+                    <div>
+                        <div class="font-medium">Pilates Pro 专业袜</div>
+                        <div class="text-sm text-gray-500"><span id="modal-color">黑虹色</span> / <span id="modal-size">S</span></div>
+                        <div class="text-blue-600 font-bold mt-1">¥89.00</div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 flex flex-col items-center">
+                    <canvas id="qr-canvas" width="160" height="160" class="rounded-lg mb-4"></canvas>
+                    <p id="scan-msg" class="text-sm text-gray-500">请使用支付宝扫码支付</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = ""; 
+
+        // 统一异步请求处理
+        async function fetchGemini(prompt, systemPrompt = "") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            systemInstruction: systemPrompt ? { parts: [{ text: systemPrompt }] } : undefined
+                        })
+                    });
+                    if (!response.ok) throw new Error('API request failed');
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (e) {
+                    if (i === 4) throw e;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function speakIntro() {
+            const text = document.getElementById('intro-p').textContent;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "用优雅且充满活力的女声说: " + text }] }],
+                        generationConfig: {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } }
+                        },
+                        model: "gemini-2.5-flash-preview-tts"
+                    })
+                });
+                const data = await response.json();
+                const base64Audio = data.candidates[0].content.parts[0].inlineData.data;
+                
+                const playWav = (base64) => {
+                    const binary = atob(base64);
+                    const arrayBuffer = new ArrayBuffer(binary.length + 44);
+                    const view = new DataView(arrayBuffer);
+                    const writeString = (offset, string) => { for (let i = 0; i < string.length; i++) view.setUint8(offset + i, string.charCodeAt(i)); };
+                    writeString(0, 'RIFF'); view.setUint32(4, 36 + binary.length, true);
+                    writeString(8, 'WAVE'); writeString(12, 'fmt '); view.setUint32(16, 16, true);
+                    view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+                    view.setUint32(24, 24000, true); view.setUint32(28, 48000, true);
+                    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+                    writeString(36, 'data'); view.setUint32(40, binary.length, true);
+                    for (let i = 0; i < binary.length; i++) view.setUint8(44 + i, binary.charCodeAt(i));
+                    const blob = new Blob([arrayBuffer], { type: 'audio/wav' });
+                    const audio = new Audio(URL.createObjectURL(blob));
+                    audio.play();
+                };
+                playWav(base64Audio);
+            } catch (e) {
+                console.error("TTS failed", e);
+            }
+        }
+
+        async function generateInspiration() {
+            const el = document.getElementById('ai-inspiration');
+            el.textContent = "✨ 正在冥想中...";
+            el.classList.remove('hidden');
+            try {
+                const res = await fetchGemini("为普拉提运动爱好者写一句短小精悍的、关于力量与稳定的励志短句。", "你是一个优雅的普拉提品牌顾问。");
+                el.textContent = res;
+            } catch (e) {
+                el.textContent = "稳定内心，掌控每一刻。";
+            }
+        }
+
+        async function getAIRecommendation() {
+            const input = document.getElementById('ai-advisor-input').value;
+            if (!input) return;
+            const bubble = document.getElementById('ai-recommendation-bubble');
+            const textEl = document.getElementById('ai-recom-text');
+            
+            textEl.textContent = "✨ 正在为您分析运动需求...";
+            bubble.classList.remove('hidden');
+
+            try {
+                const systemPrompt = `你是一个专业的普拉提装备顾问。根据用户的描述，从以下选项中推荐：
+                颜色：black (黑虹色), gray (灰渐变), beige (米白格)。
+                尺码：S, M, L。
+                回复格式必须包含推荐颜色和推荐尺码的关键词。`;
+                
+                const res = await fetchGemini(`用户需求：${input}`, systemPrompt);
+                textEl.textContent = res;
+
+                if (res.toLowerCase().includes('black')) document.getElementById('color-black').click();
+                else if (res.toLowerCase().includes('gray')) document.getElementById('color-gray').click();
+                else if (res.toLowerCase().includes('beige')) document.getElementById('color-beige').click();
+                
+                if (res.includes('S')) document.getElementById('size-S').click();
+                else if (res.includes('M')) document.getElementById('size-M').click();
+                else if (res.includes('L')) document.getElementById('size-L').click();
+
+            } catch (e) {
+                textEl.textContent = "抱歉，AI 助手暂时走神了。建议您选择经典的黑虹色 S 码。";
+            }
+        }
+
+        let selectedColor = '黑虹色';
+        let selectedSize = 'S';
+
+        function selectColor(btn, key) {
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.replace('ring-gray-400', 'ring-transparent'));
+            btn.classList.replace('ring-transparent', 'ring-gray-400');
+            const newImg = btn.getAttribute('data-img');
+            const preview = document.getElementById('product-preview');
+            preview.style.opacity = '0';
+            setTimeout(() => {
+                preview.src = newImg;
+                preview.style.opacity = '1';
+                selectedColor = key === 'black' ? '黑虹色' : (key === 'gray' ? '灰渐变' : '米白格');
+                document.getElementById('color-name').textContent = selectedColor;
+            }, 300);
+        }
+
+        function selectSize(btn, size) {
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('border-gray-900', 'bg-gray-50'));
+            btn.classList.add('border-gray-900', 'bg-gray-50');
+            selectedSize = size;
+        }
+
+        function openCheckout() {
+            document.getElementById('modal-img').src = document.getElementById('product-preview').src;
+            document.getElementById('modal-color').textContent = selectedColor;
+            document.getElementById('modal-size').textContent = selectedSize;
+            document.getElementById('checkout-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('modal-panel').classList.remove('translate-y-full'), 10);
+            drawQR('#3B82F6');
+        }
+
+        function closeCheckout() {
+            document.getElementById('modal-panel').classList.add('translate-y-full');
+            setTimeout(() => document.getElementById('checkout-modal').classList.add('hidden'), 300);
+        }
+
+        function drawQR(color) {
+            const canvas = document.getElementById('qr-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0,0,160,160);
+            ctx.fillStyle = color;
+            for(let i=0; i<8; i++) for(let j=0; j<8; j++) if(Math.random() > 0.4) ctx.fillRect(i*20, j*20, 15, 15);
+            ctx.fillStyle = '#fff'; ctx.fillRect(40,40,80,80);
+            ctx.fillStyle = color; ctx.font = "bold 20px sans-serif"; ctx.fillText("PAY", 60, 85);
+        }
+
+        // 核心修复：确保 DOM 加载后初始化图表
+        window.onload = function() {
+            const gripCanvas = document.getElementById('gripChart');
+            if (gripCanvas) {
+                const chartCtx = gripCanvas.getContext('2d');
+                new Chart(chartCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['0°', '15°', '30°', '45°', '60°'],
+                        datasets: [{
+                            label: 'Pilates Pro 抓地力',
+                            data: [1.2, 1.15, 1.1, 0.95, 0.8],
+                            borderColor: '#2563EB',
+                            tension: 0.4,
+                            fill: true,
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)'
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        };
+    </script>
+</body>
+</html>
